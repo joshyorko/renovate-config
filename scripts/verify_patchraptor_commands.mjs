@@ -20,13 +20,6 @@ await init();
 const runner = JSON.parse(fs.readFileSync(path.join(root, 'renovate-config.json')));
 const expected = new Map([
   ['joshyorko/camp', ['node developer/update_dependency_locks.mjs']],
-  ['joshyorko/review', [
-    'node scripts/update-omp-pins.mjs',
-    'node scripts/update-gh-pins.mjs',
-    'node scripts/update-rtk-pins.mjs',
-    'node scripts/update-requirements-ci-hashes.mjs',
-    'node scripts/update-typesafe-pins.mjs',
-  ]],
 ]);
 assert.equal(runner.allowedCommands, undefined);
 assert.deepEqual(runner.repositories.map(entry => entry.repository).sort(), [...expected.keys()].sort());

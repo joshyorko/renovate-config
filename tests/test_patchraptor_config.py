@@ -84,16 +84,16 @@ class PatchraptorTargetConfigTest(unittest.TestCase):
         for entrypoint in entrypoints:
             self.assertTrue(os.access(ROOT / entrypoint, os.X_OK), entrypoint)
 
-    def test_target_readiness_is_separate_from_existing_review_writers(self):
-        readiness = WORKFLOW.split("  target-readiness:", 1)[1].split("  qualify-review-omp:", 1)[0]
+    def test_target_readiness_runs_without_retired_review_jobs(self):
+        readiness = WORKFLOW.split("  target-readiness:", 1)[1]
         self.assertIn("docker-cmd-file: ./scripts/test_patchraptor_relocated_entrypoint.mjs", readiness)
         self.assertIn("docker-network: none", readiness)
         self.assertIn("verify_patchraptor_sweep.py", readiness)
-        review = WORKFLOW.split("  qualify-review-omp:", 1)[1]
-        self.assertIn("needs: renovate", review)
-        self.assertNotIn("needs: target-readiness", review)
-        self.assertIn("continue-on-error: true", WORKFLOW.split("  qualification-tests:", 1)[0])
-        self.assertIn("docker-volumes: /tmp:/tmp", WORKFLOW.split("  qualification-tests:", 1)[0])
+        self.assertNotIn("joshyorko/review", WORKFLOW)
+        self.assertNotIn("review-omp", WORKFLOW)
+        self.assertNotIn("qualification-only", WORKFLOW)
+        self.assertIn("continue-on-error: true", WORKFLOW.split("  config-tests:", 1)[0])
+        self.assertIn("docker-volumes: /tmp:/tmp", WORKFLOW.split("  config-tests:", 1)[0])
 
     def test_missing_access_names_the_owner_installation_without_logging_token(self):
         result = subprocess.run(
@@ -141,7 +141,6 @@ class PatchraptorTargetConfigTest(unittest.TestCase):
                 "joshyorko/homebrew-tools",
                 "joshyorko/mcp-tunnel-kit",
                 "joshyorko/rcc",
-                "joshyorko/review",
                 "joshyorko/room-of-requirement",
             ],
         )
@@ -151,7 +150,7 @@ class PatchraptorTargetConfigTest(unittest.TestCase):
         self.assertNotIn("allowedCommands", RENOVATE)
         self.assertEqual(
             {entry["repository"] for entry in RENOVATE["repositories"]},
-            {"joshyorko/camp", "joshyorko/review"},
+            {"joshyorko/camp"},
         )
         self.assertIn("verify_patchraptor_commands.mjs", WORKFLOW)
         self.assertEqual(WORKFLOW.count("renovate-version: 43.288.0"), 2)

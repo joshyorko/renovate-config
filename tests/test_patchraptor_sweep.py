@@ -46,9 +46,9 @@ class TargetSweepTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.verifier()(rows)
 
-    def test_unrelated_repository_errors_do_not_change_existing_writers(self):
+    def test_unrelated_repository_errors_do_not_affect_readiness(self):
         rows = healthy(TARGETS[0]) + healthy(TARGETS[1])
-        rows.append({"repository": "joshyorko/review", "msg": "Repository finished",
+        rows.append({"repository": "joshyorko/camp", "msg": "Repository finished",
                      "result": "config-validation"})
         self.assertEqual(set(self.verifier()(rows)), set(TARGETS))
 

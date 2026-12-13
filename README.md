@@ -16,23 +16,15 @@ T3 Code packaging is retired from `joshyorko/homebrew-tools`. The inherited poli
 disables `pingdotgg/t3code` updates only in that tap; its other packages continue
 to receive updates. Install T3 Code from its upstream distribution instead.
 
-The Renovate workflow also supports a `qualification-only` manual dispatch
-input. Enable it to qualify the existing Review OMP update from a selected
-central branch without running Renovate or writing qualification receipts.
-When the trusted Review PR base contains both `ci/sdk-types/package.json` and
-`ci/sdk-types/package-lock.json`, qualification reproduces the SDK lock from
-that base with its pinned Node/npm toolchain. Older bases without either file
-retain the Containerfile-only qualification contract; a partial base pair fails.
+Patchraptor no longer manages `joshyorko/review`. Scheduled and manual runs
+skip that repository and do not build or publish OMP qualification results.
 
 The sweep and candidate policy tests both select Renovate `43.288.0`.
-`allowedCommands` is scoped through runner `repositories[]` entries: Camp may
-run only its dependency-lock synchronizer; Review may run only its five pinned
-asset/hash synchronizers. Every other discovered repository, including RCC,
-keeps an empty command allowlist. These entries trust code maintained in the
-named repository; an exact command match does not sandbox that script.
+Only Camp may run a post-upgrade command, its dependency-lock synchronizer.
+The runner trusts Camp's code. An exact command match does not sandbox the script.
 
 The candidate inheritance check also exercises Renovate's actual autodiscovery
-and repository-global configuration path for all eleven targets, checking
+and repository-global configuration path for all ten targets, checking
 cross-repository denial and command suffix/injection rejection without
 executing repository scripts. CI runs the complete inheritance check through a
 relocated entrypoint, matching the action's single-file mount; helper imports
@@ -44,11 +36,6 @@ check locally with the pinned package:
 ```sh
 RENOVATE_PACKAGE_ROOT=/path/to/renovate/dist node scripts/verify_patchraptor_commands.mjs
 ```
-
-Sweep health, per-target extraction/readiness, and Review's exact-source OMP
-patch qualification are separate results. A successful sweep/readiness does
-not qualify Review; an OMP patch/build/canary failure does not establish an RCC
-scanner outage. Keep the qualification failure and its logs visible.
 
 Patchraptor uses `patchraptor/` for Renovate branch names. Project Bluefin's bot
 identity is branded, but its live dependency PR branches still use Renovate's
@@ -62,7 +49,6 @@ Create a GitHub App named `Patchraptor`, install it on:
 - `joshyorko/codex-action-server`
 - `joshyorko/devsy-provider-harvester`
 - `joshyorko/renovate-config`
-- `joshyorko/review`
 - `joshyorko/dsb-common`
 - `joshyorko/dudley-factory`
 - `joshyorko/dudley-os`
@@ -96,8 +82,7 @@ also run Renovate's raw inherited-config implementation against the candidate
 file and the unchanged CAS/tunnel policies in a container without network access.
 Normal sweeps retain a sanitized info-level JSON log for one day. A separate
 readiness check rejects target configuration errors, missing targets, or missing
-dependency extraction even when Renovate exits successfully. Existing Review
-qualification and writer jobs keep their original dependencies.
+dependency extraction even when Renovate exits successfully.
 
 Then set these repository secrets on `joshyorko/renovate-config`:
 

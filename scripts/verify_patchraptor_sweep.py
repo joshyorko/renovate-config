@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify target outcomes without changing the Renovate or Review writer jobs."""
+"""Verify dependency extraction and completion for required sweep targets."""
 
 import argparse
 import json

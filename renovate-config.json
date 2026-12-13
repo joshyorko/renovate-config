@@ -13,7 +13,6 @@
     "joshyorko/homebrew-tools",
     "joshyorko/mcp-tunnel-kit",
     "joshyorko/rcc",
-    "joshyorko/review",
     "joshyorko/room-of-requirement"
   ],
   "requireConfig": "required",
@@ -26,16 +25,6 @@
       "repository": "joshyorko/camp",
       "allowedCommands": [
         "^node developer/update_dependency_locks\\.mjs$"
-      ]
-    },
-    {
-      "repository": "joshyorko/review",
-      "allowedCommands": [
-        "^node scripts/update-omp-pins\\.mjs$",
-        "^node scripts/update-gh-pins\\.mjs$",
-        "^node scripts/update-rtk-pins\\.mjs$",
-        "^node scripts/update-requirements-ci-hashes\\.mjs$",
-        "^node scripts/update-typesafe-pins\\.mjs$"
       ]
     }
   ]
